@@ -20,7 +20,7 @@
 <div id="nbSplash" role="status" aria-label="กำลังโหลดข้อมูล" hidden>
 <style>
 #nbSplash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 45%,#fff 0,#eef3ff 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s ease}
-#nbSplash[hidden]{display:none}#nbSplash.out{opacity:0;pointer-events:none;transition-delay:.35s}
+#nbSplash[hidden]{display:none}html.nb-loading #busyPop{display:none!important}#nbSplash.out{opacity:0;pointer-events:none;transition-delay:.35s}
 #nbSplash .stage{position:relative;width:min(72vw,300px);height:min(62vw,260px)}
 #nbSplash img,#nbSplash svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;overflow:visible}
 #nbSplash img{animation:nbLogo 1.7s ease-in-out both;animation-delay:var(--nbd,0s)}
@@ -65,18 +65,19 @@
     show:function(){
       if(!window.nbSplashT0)window.nbSplashT0=Date.now();
       el.style.setProperty('--nbd','-'+(Date.now()-window.nbSplashT0)/1000+'s');
-      el.classList.remove('out');el.hidden=false;
+      el.classList.remove('out');el.hidden=false;document.documentElement.classList.add('nb-loading');
     },
     hide:function(now){
       clearInterval(timer);
       if(el.hidden)return;
-      if(now){el.hidden=true;window.nbSplashT0=0;return}
-      el.classList.add('out');window.nbSplashT0=0;setTimeout(function(){el.hidden=true},950);
+      var done=function(){el.hidden=true;document.documentElement.classList.remove('nb-loading')};
+      if(now){done();window.nbSplashT0=0;return}
+      el.classList.add('out');window.nbSplashT0=0;setTimeout(done,950);
     },
-    // leaves once the data is on screen, after the bird has had time to appear; never longer than 20 seconds
+    // leaves once the data is on screen, after the bird has had time to appear; never longer than 45 seconds
     until:function(ready){
       var from=window.nbSplashT0||Date.now();clearInterval(timer);
-      timer=setInterval(function(){var t=Date.now()-from;if((t>2800&&ready())||t>20000)window.nbSplash.hide()},200);
+      timer=setInterval(function(){var t=Date.now()-from;if((t>2800&&ready())||t>45000)window.nbSplash.hide()},200);
     }
   };
   if(window.nbSplashT0)window.nbSplash.show();
